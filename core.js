@@ -6,7 +6,7 @@ var KG_LB = 2.20462;
 var state = null;
 
 /* ---------- утилиты ---------- */
-var APP_VERSION = 'v8';
+var APP_VERSION = 'v9';
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function esc(s) {
@@ -181,6 +181,10 @@ function makeEntry(exId, nSets, before, skipId, it) {
   if (ex.type === 'cardio') { e.sets.push({ s: it && it.min > 0 ? Math.round(it.min * 60) : 0, done: false }); return e; }
   var ls = lastSessions(exId, 1, before, skipId), i, w, r;
   if (it) {
+    if (it.last && it.last.length && it.lastSig === planSig(it)) {
+      for (i = 0; i < nSets; i++) { var q = it.last[Math.min(i, it.last.length - 1)]; e.sets.push({ w: q.w, r: q.r, done: false }); }
+      return e;
+    }
     w = it.w;
     if (w == null && ls.length) w = topWeight(ls[0].sets) || null;
     r = it.reps > 0 ? it.reps : null;
@@ -223,18 +227,21 @@ function bumpCheck(W, e) {
   var step = (ex.prog && ex.prog.step > 0) ? ex.prog.step : 2.5, base = topWeight(e.sets) || it.w || 0;
   return { pid: W.progId, dow: W.dow, iid: it.id, name: ex.name, reps: minR, up: it.up, from: base, to: rnd2(base + step) };
 }
-// Вес, с которым прошла тренировка, становится рабочим весом в программе на следующий раз.
-// Если вес только что повысили через подсказку (bumpAt в этой тренировке), его не трогаем.
+// Подходы (вес и повторы), как они записаны в тренировке, запоминаются в пункте программы:
+// в следующий раз тренировка откроется с теми же значениями. Если пункт программы потом правят
+// (вес, повторы, подходы), запомненное сбрасывается и берётся план. Если вес только что повысили
+// через подсказку, берётся новый плановый вес.
+function planSig(it) { return (it.w == null ? '' : it.w) + '|' + (it.reps || 0) + '|' + (it.sets || 0); }
 function syncPlanWeights(W) {
-  var changed = false;
   W.entries.forEach(function (e) {
     var it = planItem(W, e), ex = exById(e.ex);
     if (!it || !ex || ex.type !== 'strength') return;
-    if (it.bumpAt && it.bumpAt >= W.start) return;
-    var top = topWeight(e.sets.filter(function (s) { return s.done; }));
-    if (top > 0 && Math.abs(top - (it.w || 0)) > 1e-6) { it.w = top; changed = true; }
+    var done = e.sets.filter(function (s) { return s.done; });
+    if (it.bumpAt && it.bumpAt >= W.start) { delete it.last; delete it.lastSig; return; }
+    if (!done.length) return;
+    it.last = done.map(function (s) { return { w: s.w == null ? null : s.w, r: s.r == null ? null : s.r }; });
+    it.lastSig = planSig(it);
   });
-  return changed;
 }
 function applyBump(b, newKg) {
   var p = progById(b.pid), d = p && p.days ? p.days[b.dow] : null;

@@ -446,7 +446,31 @@ function progressHTML() {
   } else {
     h += '<div class="card"><b>' + t('ch_time') + ', ' + t('min') + '</b>' + lineChart(pts.map(function (p) { return { x: p.t, y: p.sec / 60 }; }), f1) + '</div>';
   }
-  return h + weeklyCard();
+  return h + exHistoryHTML(ex) + weeklyCard();
+}
+// История одного упражнения по всем дням программы: дата, день, подходы (вес × повторы)
+function exHistoryHTML(ex) {
+  var rows = [], since = ui.pper ? Date.now() - ui.pper * 864e5 : 0, i, h = '';
+  for (i = state.workouts.length - 1; i >= 0 && rows.length < 40; i--) {
+    var w = state.workouts[i];
+    if (w.start < since) break;
+    w.entries.forEach(function (e) {
+      if (e.ex !== ex.id) return;
+      var ds = e.sets.filter(function (s) { return s.done; });
+      if (!ds.length) return;
+      var txt, vol = 0;
+      if (ex.type === 'cardio') {
+        var sec = 0; ds.forEach(function (s) { sec += s.s || 0; });
+        txt = t('n_min', { n: f1(sec / 60) });
+      } else {
+        txt = ds.map(function (s) { vol += (s.w || 0) * (s.r || 0); return s.w > 0 ? fmtW(s.w) + '×' + (s.r || 0) : String(s.r || 0); }).join(', ');
+        if (vol > 0) txt += ' <span class="sub">· ' + t('exp_vol') + ' ' + Math.round(toDisp(vol)) + ' ' + unitLabel() + '</span>';
+      }
+      rows.push('<div class="card"><div class="sub">' + fmtDateLong(w.start) + ' · ' + esc(w.name || t('workout')) + '</div><div style="margin-top:4px">' + txt + '</div></div>');
+    });
+  }
+  if (!rows.length) return '';
+  return '<h2>' + t('ex_hist') + '</h2>' + rows.join('');
 }
 
 /* ---------- вкладка «Тело» ---------- */

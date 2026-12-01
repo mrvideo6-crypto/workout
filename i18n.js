@@ -104,7 +104,7 @@ var I18N = {
     exp_pick: 'Выберите период', exp_copy: 'Копировать', exp_share: 'Поделиться', exp_file: 'Скачать .txt',
     exp_copied: 'Скопировано', exp_copy_err: 'Не удалось скопировать: выделите текст вручную', exp_empty: 'Нет тренировок для экспорта',
     exp_week_h: 'Неделя', exp_month_h: 'Месяц', exp_count: 'Тренировок: {n}', exp_total: 'Итого', exp_vol: 'объём', exp_cardio: 'кардио',
-    n_reps: '{n} повт.'
+    n_reps: '{n} повт.', ex_hist: 'История упражнения (по всем дням)'
   },
   en: {
     tab_workout: 'Workouts', tab_progress: 'Progress', tab_body: 'Body', tab_rewards: 'Rewards',
@@ -209,6 +209,6 @@ var I18N = {
     exp_pick: 'Choose a period', exp_copy: 'Copy', exp_share: 'Share', exp_file: 'Download .txt',
     exp_copied: 'Copied', exp_copy_err: 'Could not copy: select the text manually', exp_empty: 'No workouts to export',
     exp_week_h: 'Week', exp_month_h: 'Month', exp_count: 'Workouts: {n}', exp_total: 'Total', exp_vol: 'volume', exp_cardio: 'cardio',
-    n_reps: '{n} reps'
+    n_reps: '{n} reps', ex_hist: 'Exercise history (all days)'
   }
 };
